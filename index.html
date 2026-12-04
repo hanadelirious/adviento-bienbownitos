@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento | BienBownitos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --crema: #FBF6EE;
+      --rosa: #E8A5B0;
+      --rosa-claro: #FCE8EC;
+      --vino: #A62C38;
+      --vino-oscuro: #7D1E28;
+      --dorado: #C89F5D;
+      --texto: #4A2E33;
+      --blanco-glass: rgba(255, 250, 246, 0.91);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      color: var(--texto);
+      min-height: 100vh;
+      background-color: var(--crema);
+      background-image: url('fondo.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding: 20px 14px 65px;
+      position: relative;
+    }
+
+    /* Efecto nevadito */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -15px;
+      user-select: none;
+      animation: fall linear infinite;
+      text-shadow: 0 0 6px rgba(200, 159, 93, 0.65);
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--blanco-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(200, 159, 93, 0.45);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(125, 30, 40, 0.14);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .logo-wrap {
+      width: 124px;
+      height: 124px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000;
+      border: 3px solid var(--dorado);
+      box-shadow: 0 6px 18px rgba(166, 44, 56, 0.25);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: var(--vino);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.93rem;
+      color: #6B444B;
+      margin-bottom: 12px;
+    }
+
+    .badge-dia {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--vino), var(--vino-oscuro));
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1.5px solid var(--dorado);
+      margin-bottom: 12px;
+    }
+
+    .premio-banner {
+      background: var(--rosa-claro);
+      border: 1.5px dashed var(--vino);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 6px;
+    }
+
+    .premio-banner strong {
+      color: var(--vino);
+      font-size: 1.03rem;
+      display: block;
+    }
+
+    .reglas {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      border: 1px solid rgba(232, 165, 176, 0.65);
+    }
+
+    .reglas h3 {
+      font-size: 0.92rem;
+      color: var(--vino);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .reglas ul { padding-left: 18px; }
+    .reglas li { margin-bottom: 4px; }
+
+    /* Pestañitas Instagram / Facebook */
+    .social-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #F7E4E8;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #E5BAC2;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #7A4B53;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--vino), var(--vino-oscuro));
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(166, 44, 56, 0.22);
+    }
+
+    .form-group { text-align: left; margin-bottom: 12px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--vino-oscuro);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #E3B5BD;
+      background: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.95rem;
+      color: var(--texto);
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--vino);
+      box-shadow: 0 0 0 3px rgba(166, 44, 56, 0.12);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--vino), var(--vino-oscuro));
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      box-shadow: 0 6px 16px rgba(166, 44, 56, 0.25);
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      margin-top: 12px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    /* 7 Cajitas */
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .boxes-grid .gift-box:last-child { grid-column: 2 / 3; }
+
+    .gift-box {
+      background: linear-gradient(160deg, #FFF5F7, #F9D9DF);
+      border: 2px solid var(--dorado);
+      border-radius: 18px;
+      padding: 16px 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 105px;
+      box-shadow: 0 6px 14px rgba(166, 44, 56, 0.12);
+    }
+
+    .gift-box:hover:not(.disabled) {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 10px 20px rgba(166, 44, 56, 0.2);
+    }
+
+    .gift-box.disabled { opacity: 0.55; pointer-events: none; }
+    .gift-emoji { font-size: 2.35rem; transition: transform 0.35s ease; }
+    .gift-box.opened .gift-emoji { transform: scale(1.28) rotate(-8deg); }
+    .gift-label { margin-top: 6px; font-size: 0.82rem; font-weight: 700; color: var(--vino); }
+
+    .status-box {
+      padding: 16px;
+      border-radius: 16px;
+      margin-top: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .status-win { background: #FFF0F3; border: 2px solid var(--vino); color: var(--vino-oscuro); }
+    .status-lose { background: #FDF7EC; border: 1.5px solid var(--dorado); color: #6E4E23; }
+    .status-closed { background: #F4ECEF; border: 1.5px solid #D3B3BC; color: #5E3A43; }
+
+    .hidden { display: none !important; }
+
+    /* Botón y Panel Admin */
+    .admin-trigger {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1.5px solid var(--dorado);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    .admin-panel { text-align: left; }
+
+    .admin-days {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .admin-days button {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--dorado);
+      background: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--vino);
+      cursor: pointer;
+    }
+
+    .admin-days button.active-day {
+      background: var(--vino);
+      color: #fff;
+    }
+
+    .participant-list {
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid #E8C9D0;
+      margin-top: 10px;
+    }
+
+    .participant-item {
+      padding: 6px 0;
+      border-bottom: 1px solid #F3E3E7;
+    }
+
+    .participant-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <div class="snow-container" id="snowContainer"></div>
+
+  <div class="container">
+    <!-- Encabezado -->
+    <div class="card">
+      <div class="logo-wrap">
+        <img src="logo.jpg" alt="BienBownitos" />
+      </div>
+      <h1>Calendario de Adviento</h1>
+      <p class="subtitle">Moños y accesorios hechos a mano para niñas y mamás ✨<br><strong>Del 8 al 14 de diciembre</strong></p>
+
+      <div id="badgeDia" class="badge-dia">Cargando sorteo...</div>
+
+      <div class="premio-banner">
+        <strong>🎀 Premio diario: 1 Moño Sorpresa BienBownitos</strong>
+        <span style="font-size: 0.85rem;">1 ganadora por día · ¡Elige tu cajita de la suerte!</span>
+      </div>
+
+      <div class="reglas">
+        <h3>📌 Condiciones para participar</h3>
+        <ul>
+          <li>Seguir las cuentas oficiales de <strong>BienBownitos</strong>.</li>
+          <li>Estar pendiente de nuestras historias para saber cuándo se activa cada día.</li>
+          <li>Tienes <strong>1 oportunidad por día</strong> (si no ganas hoy, puedes volver a intentar mañana).</li>
+          <li>Si ganas, debes reclamar tu premio en máximo <strong>24 horas</strong> desde tu cuenta de Instagram, Facebook o WhatsApp registrada.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Estado: Cerrado / Ya jugó / Ganó -->
+    <div id="seccionEstado" class="card hidden">
+      <div id="mensajeEstado" class="status-box status-closed"></div>
+    </div>
+
+    <!-- Paso 1: Registro con pestañitas IG / FB -->
+    <div id="seccionRegistro" class="card hidden">
+      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 12px;">
+        Regístrate para elegir tu cajita 🎁
+      </h2>
+
+      <div class="social-tabs">
+        <button type="button" class="tab-btn active" id="tabIG" onclick="seleccionarRed('Instagram')">📸 Instagram</button>
+        <button type="button" class="tab-btn" id="tabFB" onclick="seleccionarRed('Facebook')">💙 Facebook</button>
+      </div>
+
+      <form id="formRegistro">
+        <div class="form-group">
+          <label for="usuarioRed" id="labelUsuario">Tu @usuario de Instagram</label>
+          <input type="text" id="usuarioRed" placeholder="Ej. @maria_lopez" required />
+        </div>
+
+        <div class="form-group">
+          <label for="whatsapp">Tu número de WhatsApp (10 dígitos)</label>
+          <input type="tel" id="whatsapp" placeholder="Ej. 2871234567" pattern="[0-9]{10}" maxlength="10" required />
+        </div>
+
+        <button type="submit" class="btn">Continuar a las cajitas ✨</button>
+      </form>
+    </div>
+
+    <!-- Paso 2: 7 Cajitas -->
+    <div id="seccionJuego" class="card hidden">
+      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 6px;">
+        Elige 1 de las 7 cajitas 🎀
+      </h2>
+      <p style="font-size: 0.88rem; color: #6B444B;">Solo una esconde el Moño Sorpresa de hoy</p>
+      <div class="boxes-grid" id="boxesGrid"></div>
+      <div id="resultadoJuego" class="hidden"></div>
+    </div>
+
+    <!-- Panel Admin -->
+    <div id="seccionAdmin" class="card admin-panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:var(--vino);">⚙️ Panel BienBownitos</h3>
+        <button onclick="cerrarAdmin()" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">✖</button>
+      </div>
+
+      <p style="font-size:0.84rem; margin-bottom:6px;">Toca un día para activarlo (asigna 1 cajita ganadora al azar):</p>
+      <div class="admin-days" id="adminDaysGrid"></div>
+
+      <button class="btn" style="background:#7A666B; margin-top:6px; padding:10px;" onclick="pausarSorteo()">
+        Pausar / Cerrar día actual
+      </button>
+
+      <div id="adminResumen" style="margin-top:14px; font-size:0.85rem;"></div>
+      <div id="adminLista" class="participant-list"></div>
+    </div>
+  </div>
+
+  <button class="admin-trigger" onclick="abrirAdmin()" title="Panel Admin">⚙️</button>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot,
+      runTransaction, collection, query, where, getDocs, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDmuhuKbJrp_1LtdEEKO3sBrc66DQ7Okfs",
+      authDomain: "adviento-bienbownitos.firebaseapp.com",
+      projectId: "adviento-bienbownitos",
+      storageBucket: "adviento-bienbownitos.firebasestorage.app",
+      messagingSenderId: "585682535302",
+      appId: "1:585682535302:web:023f7f3b1f099a93a0e207"
+    };
+
+    const PIN_ADMIN = "1405";
+    const WHATSAPP_TIENDA = "5212878818289";
+    const PREMIO_TEXTO = "Moño Sorpresa BienBownitos 🎀";
+
+    const FECHAS_DIAS = {
+      1: "8 de Diciembre",
+      2: "9 de Diciembre",
+      3: "10 de Diciembre",
+      4: "11 de Diciembre",
+      5: "12 de Diciembre",
+      6: "13 de Diciembre",
+      7: "14 de Diciembre"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let diaActivo = 0;
+    let diaDataActual = null;
+    let participanteActual = null;
+    let redSeleccionada = "Instagram";
+    let unsubDia = null;
+
+    // Nieve en blanco, rosa y dorado
+    const snowContainer = document.getElementById('snowContainer');
+    const coloresNieve = ['#FFFFFF', '#E8A5B0', '#C89F5D'];
+    for (let i = 0; i < 38; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = i % 3 === 0 ? '✦' : '❄';
+      flake.style.color = coloresNieve[i % coloresNieve.length];
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.fontSize = (Math.random() * 10 + 11) + 'px';
+      flake.style.opacity = Math.random() * 0.65 + 0.35;
+      flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+      flake.style.animationDelay = (Math.random() * 5) + 's';
+      snowContainer.appendChild(flake);
+    }
+
+    // Pestañas Instagram / Facebook
+    window.seleccionarRed = (red) => {
+      redSeleccionada = red;
+      document.getElementById("tabIG").classList.toggle("active", red === "Instagram");
+      document.getElementById("tabFB").classList.toggle("active", red === "Facebook");
+      const label = document.getElementById("labelUsuario");
+      const input = document.getElementById("usuarioRed");
+      if (red === "Instagram") {
+        label.textContent = "Tu @usuario de Instagram";
+        input.placeholder = "Ej. @maria_lopez";
+      } else {
+        label.textContent = "Tu nombre de perfil en Facebook";
+        input.placeholder = "Ej. María López";
+      }
+      input.focus();
+    };
+
+    // Escuchar día activo en tiempo real
+    const configRef = doc(db, "bienbownitos_config", "estado");
+    onSnapshot(configRef, (snap) => {
+      if (!snap.exists() || !snap.data().diaActivo) {
+        diaActivo = 0;
+        if (unsubDia) unsubDia();
+        mostrarCerrado("🎄 ¡Muy pronto abriremos las cajitas del día! Quédate pendiente de nuestras historias en Instagram y Facebook.");
+        document.getElementById("badgeDia").textContent = "Del 8 al 14 de Dic ✨";
+        return;
+      }
+
+      const nuevoDia = snap.data().diaActivo;
+      if (nuevoDia !== diaActivo) {
+        diaActivo = nuevoDia;
+        document.getElementById("badgeDia").textContent = `Día ${diaActivo} · ${FECHAS_DIAS[diaActivo] || ""}`;
+        escucharDia(diaActivo);
+      }
+    });
+
+    function escucharDia(dia) {
+      if (unsubDia) unsubDia();
+      const diaRef = doc(db, "bienbownitos_dias", `dia_${dia}`);
+      unsubDia = onSnapshot(diaRef, (snap) => {
+        if (!snap.exists() || !snap.data().activo) {
+          mostrarCerrado("🎄 El sorteo de hoy aún no está abierto. ¡Pendiente de nuestras historias!");
+          return;
+        }
+        diaDataActual = snap.data();
+        actualizarVistaUsuario();
+      });
+    }
+
+    function actualizarVistaUsuario() {
+      const yaJugoLocal = localStorage.getItem(`bb_jugado_dia_${diaActivo}`);
+      const resultadoLocal = localStorage.getItem(`bb_resultado_dia_${diaActivo}`);
+
+      if (diaDataActual.ganado) {
+        if (resultadoLocal === "GANO") {
+          mostrarVictoriaGuardada();
+        } else {
+          mostrarCerrado(`🎀 ¡Ya tenemos ganadora del ${FECHAS_DIAS[diaActivo]}!<br><br>Gracias por participar. ¡Te esperamos mañana en nuestras historias!`);
+        }
+        return;
+      }
+
+      if (yaJugoLocal === "true") {
+        mostrarCerrado(`✨ Ya usaste tu oportunidad del ${FECHAS_DIAS[diaActivo]}.<br><br>¡No te desanimes! Mañana puedes volver a participar por un Moño Sorpresa.`);
+        return;
+      }
+
+      if (participanteActual) {
+        mostrarSeccion("seccionJuego");
+        renderizarCajitas();
+      } else {
+        mostrarSeccion("seccionRegistro");
+      }
+    }
+
+    function mostrarSeccion(id) {
+      ["seccionEstado", "seccionRegistro", "seccionJuego"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
+      });
+    }
+
+    function mostrarCerrado(htmlMsg) {
+      mostrarSeccion("seccionEstado");
+      const box = document.getElementById("mensajeEstado");
+      box.className = "status-box status-closed";
+      box.innerHTML = htmlMsg;
+    }
+
+    function mostrarVictoriaGuardada() {
+      const datos = JSON.parse(localStorage.getItem(`bb_datos_dia_${diaActivo}`) || "{}");
+      mostrarSeccion("seccionEstado");
+      const box = document.getElementById("mensajeEstado");
+      box.className = "status-box status-win";
+      const textoWa = encodeURIComponent(
+        `¡Hola BienBownitos! 🎀 Gané el Moño Sorpresa del Día ${diaActivo} (${FECHAS_DIAS[diaActivo]}). Mi cuenta registrada es ${datos.red || ""}: ${datos.usuario || ""} y mi WhatsApp: ${datos.whatsapp || ""}.`
+      );
+      box.innerHTML = `
+        🎉 ¡FELICIDADES! 🎉<br>
+        Ganaste: <strong>${PREMIO_TEXTO}</strong> (${FECHAS_DIAS[diaActivo]}).<br><br>
+        <span style="font-size:0.88rem;">Recuerda reclamar tu premio en máximo <strong>24 horas</strong> desde tu ${datos.red || "cuenta"} o WhatsApp registrado.</span>
+        <a class="btn btn-wa" target="_blank" href="https://wa.me/${WHATSAPP_TIENDA}?text=${textoWa}">
+          Reclamar por WhatsApp 💬
+        </a>
+      `;
+    }
+
+    // Registro y Juego
+    document.getElementById("formRegistro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usuario = document.getElementById("usuarioRed").value.trim();
+      const whatsapp = document.getElementById("whatsapp").value.replace(/\D/g, "");
+
+      if (!usuario || whatsapp.length !== 10) {
+        alert("Escribe tu usuario y un número de WhatsApp válido de 10 dígitos.");
+        return;
+      }
+
+      participanteActual = { red: redSeleccionada, usuario, whatsapp };
+      mostrarSeccion("seccionJuego");
+      renderizarCajitas();
+    });
+
+    function renderizarCajitas() {
+      const grid = document.getElementById("boxesGrid");
+      grid.innerHTML = "";
+      document.getElementById("resultadoJuego").classList.add("hidden");
+
+      for (let i = 1; i <= 7; i++) {
+        const box = document.createElement("div");
+        box.className = "gift-box";
+        box.innerHTML = `<div class="gift-emoji">🎁</div><div class="gift-label">Cajita ${i}</div>`;
+        box.addEventListener("click", () => elegirCajita(i, box));
+        grid.appendChild(box);
+      }
+    }
+
+    async function elegirCajita(numeroCaja, boxElement) {
+      document.querySelectorAll(".gift-box").forEach(b => b.classList.add("disabled"));
+      boxElement.classList.add("opened");
+
+      const diaRef = doc(db, "bienbownitos_dias", `dia_${diaActivo}`);
+      const partRef = doc(db, "bienbownitos_participantes", `dia_${diaActivo}_${participanteActual.whatsapp}`);
+
+      try {
+        const resultado = await runTransaction(db, async (transaction) => {
+          const diaSnap = await transaction.get(diaRef);
+          const partSnap = await transaction.get(partRef);
+
+          if (!diaSnap.exists() || !diaSnap.data().activo) throw "SORTEO_CERRADO";
+          if (partSnap.exists()) throw "YA_PARTICIPO";
+          if (diaSnap.data().ganado) throw "YA_HAY_GANADOR";
+
+          const gano = (numeroCaja === diaSnap.data().cajaGanadora);
+
+          transaction.set(partRef, {
+            dia: diaActivo,
+            fechaTexto: FECHAS_DIAS[diaActivo],
+            red: participanteActual.red,
+            usuario: participanteActual.usuario,
+            whatsapp: participanteActual.whatsapp,
+            cajaElegida: numeroCaja,
+            gano,
+            fecha: serverTimestamp()
+          });
+
+          if (gano) {
+            transaction.update(diaRef, {
+              ganado: true,
+              ganador: {
+                red: participanteActual.red,
+                usuario: participanteActual.usuario,
+                whatsapp: participanteActual.whatsapp,
+                hora: new Date().toLocaleString("es-MX")
+              }
+            });
+          }
+
+          return gano;
+        });
+
+        localStorage.setItem(`bb_jugado_dia_${diaActivo}`, "true");
+        localStorage.setItem(`bb_datos_dia_${diaActivo}`, JSON.stringify(participanteActual));
+
+        if (resultado) {
+          localStorage.setItem(`bb_resultado_dia_${diaActivo}`, "GANO");
+          boxElement.querySelector(".gift-emoji").textContent = "🎀";
+          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+          setTimeout(mostrarVictoriaGuardada, 700);
+        } else {
+          localStorage.setItem(`bb_resultado_dia_${diaActivo}`, "NO_GANO");
+          boxElement.querySelector(".gift-emoji").textContent = "✨";
+          const resDiv = document.getElementById("resultadoJuego");
+          resDiv.className = "status-box status-lose";
+          resDiv.innerHTML = `¡Casi! Esta cajita estaba vacía 🎀<br>Mañana puedes volver a participar en el siguiente día del calendario.`;
+        }
+      } catch (err) {
+        if (err === "YA_PARTICIPO") {
+          localStorage.setItem(`bb_jugado_dia_${diaActivo}`, "true");
+          mostrarCerrado("✨ Este número de WhatsApp ya participó hoy. ¡Te esperamos mañana!");
+        } else if (err === "YA_HAY_GANADOR") {
+          mostrarCerrado("🎀 ¡Alguien se llevó el Moño Sorpresa justo un segundo antes! ¡Mañana habrá otra oportunidad!");
+        } else {
+          alert("Error de conexión al abrir la cajita. Intenta de nuevo.");
+          console.error(err);
+        }
+      }
+    }
+
+    // Panel de Administración
+    window.abrirAdmin = async () => {
+      const pin = prompt("Ingresa el PIN de administradora:");
+      if (pin !== PIN_ADMIN) {
+        if (pin !== null) alert("PIN incorrecto.");
+        return;
+      }
+      document.getElementById("seccionAdmin").classList.remove("hidden");
+      renderAdminDays();
+      if (diaActivo > 0) cargarDatosAdmin(diaActivo);
+    };
+
+    window.cerrarAdmin = () => {
+      document.getElementById("seccionAdmin").classList.add("hidden");
+    };
+
+    function renderAdminDays() {
+      const grid = document.getElementById("adminDaysGrid");
+      grid.innerHTML = "";
+      for (let d = 1; d <= 7; d++) {
+        const btn = document.createElement("button");
+        btn.textContent = `Día ${d} (${FECHAS_DIAS[d].replace(" de Diciembre", " Dic")})`;
+        if (d === diaActivo) btn.classList.add("active-day");
+        btn.onclick = () => activarDia(d);
+        grid.appendChild(btn);
+      }
+    }
+
+    async function activarDia(dia) {
+      const diaRef = doc(db, "bienbownitos_dias", `dia_${dia}`);
+      const snap = await getDoc(diaRef);
+
+      if (snap.exists() && snap.data().ganado) {
+        const reiniciar = confirm(`El Día ${dia} (${FECHAS_DIAS[dia]}) ya tiene ganadora (${snap.data().ganador?.usuario}). ¿Solo quieres verlo (Cancelar) o REINICIARLO desde cero (Aceptar)?`);
+        if (!reiniciar) {
+          await setDoc(configRef, { diaActivo: dia });
+          renderAdminDays();
+          cargarDatosAdmin(dia);
+          return;
+        }
+      }
+
+      const cajaGanadora = Math.floor(Math.random() * 7) + 1;
+      await setDoc(diaRef, {
+        activo: true,
+        cajaGanadora,
+        ganado: false,
+        ganador: null,
+        fechaActivacion: serverTimestamp()
+      });
+      await setDoc(configRef, { diaActivo: dia });
+      alert(`¡Día ${dia} (${FECHAS_DIAS[dia]}) activado!`);
+      renderAdminDays();
+      cargarDatosAdmin(dia);
+    }
+
+    window.pausarSorteo = async () => {
+      await setDoc(configRef, { diaActivo: 0 });
+      alert("Sorteo pausado.");
+      renderAdminDays();
+    };
+
+    async function cargarDatosAdmin(dia) {
+      const diaSnap = await getDoc(doc(db, "bienbownitos_dias", `dia_${dia}`));
+      const resumen = document.getElementById("adminResumen");
+      const lista = document.getElementById("adminLista");
+
+      if (diaSnap.exists()) {
+        const d = diaSnap.data();
+        resumen.innerHTML = `
+          <strong>Día ${dia} (${FECHAS_DIAS[dia]}):</strong> ${d.ganado ? "✅ Ya tiene ganadora" : "🟢 Activo"}<br>
+          ${d.ganador ? `🏆 <strong>Ganadora:</strong> ${d.ganador.usuario} (${d.ganador.red}) · WA: ${d.ganador.whatsapp} · ${d.ganador.hora}` : ""}
+        `;
+      }
+
+      const q = query(collection(db, "bienbownitos_participantes"), where("dia", "==", dia));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        lista.innerHTML = "<em>Aún no hay participantes en este día.</em>";
+        return;
+      }
+
+      lista.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const p = docSnap.data();
+        const div = document.createElement("div");
+        div.className = "participant-item";
+        div.innerHTML = `${p.gano ? "🏆" : "•"} <strong>${p.usuario}</strong> (${p.red}) · ${p.whatsapp} · Caja #${p.cajaElegida}`;
+        lista.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
