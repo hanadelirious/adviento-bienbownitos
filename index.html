@@ -17,7 +17,7 @@
       --vino-oscuro: #7D1E28;
       --dorado: #C89F5D;
       --texto: #4A2E33;
-      --blanco-glass: rgba(255, 250, 246, 0.91);
+      --blanco-glass: rgba(255, 250, 246, 0.92);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,7 +32,7 @@
       background-position: center;
       background-attachment: fixed;
       overflow-x: hidden;
-      padding: 20px 14px 65px;
+      padding: 20px 14px 70px;
       position: relative;
     }
 
@@ -76,21 +76,21 @@
       text-align: center;
     }
 
+    /* Logo PNG sin fondo */
     .logo-wrap {
-      width: 124px;
-      height: 124px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      overflow: hidden;
-      background: #000;
-      border: 3px solid var(--dorado);
-      box-shadow: 0 6px 18px rgba(166, 44, 56, 0.25);
+      margin: 0 auto 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     .logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-width: 210px;
+      max-height: 130px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(125, 30, 40, 0.16));
     }
 
     h1 {
@@ -111,7 +111,7 @@
       display: inline-block;
       background: linear-gradient(135deg, var(--vino), var(--vino-oscuro));
       color: #fff;
-      padding: 6px 18px;
+      padding: 6px 20px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 0.9rem;
@@ -124,7 +124,7 @@
       border: 1.5px dashed var(--vino);
       border-radius: 16px;
       padding: 12px 14px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .premio-banner strong {
@@ -135,7 +135,7 @@
 
     .reglas {
       text-align: left;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.82);
       border-radius: 16px;
       padding: 14px 16px;
       margin-top: 14px;
@@ -236,40 +236,143 @@
       display: inline-block;
     }
 
-    /* 7 Cajitas */
+    /* =========================================
+       REGALITOS ANIMADOS QUE SE DESTAPAN
+       ========================================= */
     .boxes-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 16px;
+      gap: 18px 12px;
+      margin-top: 24px;
+      padding: 6px 2px;
     }
 
-    .boxes-grid .gift-box:last-child { grid-column: 2 / 3; }
+    .boxes-grid .gift-wrap:last-child {
+      grid-column: 2 / 3;
+    }
 
-    .gift-box {
-      background: linear-gradient(160deg, #FFF5F7, #F9D9DF);
-      border: 2px solid var(--dorado);
-      border-radius: 18px;
-      padding: 16px 8px;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    .gift-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+    .gift-wrap:hover:not(.disabled) {
+      transform: translateY(-5px);
+    }
+
+    .gift-wrap.disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 82px;
+      height: 76px;
+      margin-top: 14px;
+    }
+
+    /* Cuerpo del regalo */
+    .gift-body {
+      position: absolute;
+      bottom: 0;
+      left: 4px;
+      width: 74px;
+      height: 58px;
+      background: linear-gradient(145deg, #F6B8C4, #E38B9C);
+      border-radius: 8px 8px 12px 12px;
+      border: 2px solid var(--vino);
+      box-shadow: 0 6px 14px rgba(166, 44, 56, 0.22);
+      display: flex;
+      align-items: center;
       justify-content: center;
-      min-height: 105px;
-      box-shadow: 0 6px 14px rgba(166, 44, 56, 0.12);
+      overflow: hidden;
     }
 
-    .gift-box:hover:not(.disabled) {
-      transform: translateY(-4px) scale(1.03);
-      box-shadow: 0 10px 20px rgba(166, 44, 56, 0.2);
+    /* Listón vertical */
+    .gift-body::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--vino), var(--vino-oscuro));
+      border-left: 1px solid var(--dorado);
+      border-right: 1px solid var(--dorado);
     }
 
-    .gift-box.disabled { opacity: 0.55; pointer-events: none; }
-    .gift-emoji { font-size: 2.35rem; transition: transform 0.35s ease; }
-    .gift-box.opened .gift-emoji { transform: scale(1.28) rotate(-8deg); }
-    .gift-label { margin-top: 6px; font-size: 0.82rem; font-weight: 700; color: var(--vino); }
+    /* Tapa del regalo */
+    .gift-lid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 82px;
+      height: 22px;
+      background: linear-gradient(145deg, #FAD0D8, #E89AA9);
+      border-radius: 8px;
+      border: 2px solid var(--vino);
+      z-index: 3;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+      box-shadow: 0 4px 8px rgba(125, 30, 40, 0.18);
+    }
+
+    .gift-lid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 100%;
+      background: var(--vino);
+    }
+
+    /* Moñito arriba de la tapa */
+    .gift-bow {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.35rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+    }
+
+    /* Premio oculto que sale al destapar */
+    .gift-prize {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.3);
+      font-size: 2rem;
+      opacity: 0;
+      z-index: 2;
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    /* Estado DESTAPADO */
+    .gift-wrap.opened .gift-lid {
+      transform: translateY(-34px) rotate(-22deg);
+      opacity: 0;
+    }
+
+    .gift-wrap.opened .gift-prize {
+      transform: translateX(-50%) translateY(-16px) scale(1.25);
+      opacity: 1;
+    }
+
+    .gift-label {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--vino);
+      background: rgba(255,255,255,0.85);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 159, 93, 0.5);
+    }
 
     .status-box {
       padding: 16px;
@@ -283,59 +386,122 @@
     .status-lose { background: #FDF7EC; border: 1.5px solid var(--dorado); color: #6E4E23; }
     .status-closed { background: #F4ECEF; border: 1.5px solid #D3B3BC; color: #5E3A43; }
 
+    .winner-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: #FFF0F3;
+      border: 1.5px solid var(--vino);
+      color: var(--vino-oscuro);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
     .hidden { display: none !important; }
 
-    /* Botón y Panel Admin */
+    /* =========================================
+       BOTÓN Y PANEL ADMIN MEJORADO
+       ========================================= */
     .admin-trigger {
       position: fixed;
       bottom: 12px;
       right: 12px;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       border: 1.5px solid var(--dorado);
       border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      font-size: 1.05rem;
+      width: 42px;
+      height: 42px;
+      font-size: 1.1rem;
       cursor: pointer;
-      opacity: 0.7;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
 
     .admin-panel { text-align: left; }
 
-    .admin-days {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 12px 0;
+    .admin-day-card {
+      background: #fff;
+      border: 1.5px solid #E8C9D0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
 
-    .admin-days button {
-      padding: 10px 8px;
-      border-radius: 12px;
-      border: 1.5px solid var(--dorado);
-      background: #fff;
+    .admin-day-card.is-active {
+      border: 2px solid var(--vino);
+      background: #FFF8F9;
+    }
+
+    .admin-day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .admin-tag {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tag-on { background: #E3F7E9; color: #197A39; }
+    .tag-off { background: #F1E9EB; color: #75585F; }
+    .tag-won { background: #FCE8EC; color: var(--vino); }
+
+    .admin-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .admin-controls select {
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #DFB4BC;
       font-family: 'Quicksand', sans-serif;
       font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--vino);
+      font-size: 0.82rem;
+      color: var(--texto);
+      background: #fff;
+    }
+
+    .btn-mini {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
-    .admin-days button.active-day {
-      background: var(--vino);
-      color: #fff;
+    .btn-azar { background: #F5E6C8; color: #7A5416; }
+    .btn-activar { background: var(--vino); color: #fff; flex: 1; }
+    .btn-pausar { background: #7A666B; color: #fff; flex: 1; }
+    .btn-reset { background: #EFE3E6; color: var(--vino-oscuro); }
+
+    .admin-winner-info {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #FFF0F3;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--vino-oscuro);
     }
 
     .participant-list {
-      max-height: 220px;
+      max-height: 200px;
       overflow-y: auto;
       font-size: 0.82rem;
       background: #fff;
       border-radius: 12px;
       padding: 10px;
       border: 1px solid #E8C9D0;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .participant-item {
@@ -354,7 +520,7 @@
     <!-- Encabezado -->
     <div class="card">
       <div class="logo-wrap">
-        <img src="logo.jpg" alt="BienBownitos" />
+        <img src="logo.png" alt="BienBownitos" />
       </div>
       <h1>Calendario de Adviento</h1>
       <p class="subtitle">Moños y accesorios hechos a mano para niñas y mamás ✨<br><strong>Del 8 al 14 de diciembre</strong></p>
@@ -363,7 +529,7 @@
 
       <div class="premio-banner">
         <strong>🎀 Premio diario: 1 Moño Sorpresa BienBownitos</strong>
-        <span style="font-size: 0.85rem;">1 ganadora por día · ¡Elige tu cajita de la suerte!</span>
+        <span style="font-size: 0.85rem;">1 ganadora por día · ¡Destapa tu regalito de la suerte!</span>
       </div>
 
       <div class="reglas">
@@ -385,7 +551,7 @@
     <!-- Paso 1: Registro con pestañitas IG / FB -->
     <div id="seccionRegistro" class="card hidden">
       <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 12px;">
-        Regístrate para elegir tu cajita 🎁
+        Regístrate para destapar tu regalo 🎁
       </h2>
 
       <div class="social-tabs">
@@ -404,16 +570,16 @@
           <input type="tel" id="whatsapp" placeholder="Ej. 2871234567" pattern="[0-9]{10}" maxlength="10" required />
         </div>
 
-        <button type="submit" class="btn">Continuar a las cajitas ✨</button>
+        <button type="submit" class="btn">Ir a los regalitos ✨</button>
       </form>
     </div>
 
-    <!-- Paso 2: 7 Cajitas -->
+    <!-- Paso 2: 7 Regalitos -->
     <div id="seccionJuego" class="card hidden">
-      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 6px;">
-        Elige 1 de las 7 cajitas 🎀
+      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 4px;">
+        Elige 1 de los 7 regalitos 🎀
       </h2>
-      <p style="font-size: 0.88rem; color: #6B444B;">Solo una esconde el Moño Sorpresa de hoy</p>
+      <p style="font-size: 0.88rem; color: #6B444B;">Toca el que elijas para destaparlo</p>
       <div class="boxes-grid" id="boxesGrid"></div>
       <div id="resultadoJuego" class="hidden"></div>
     </div>
@@ -422,18 +588,13 @@
     <div id="seccionAdmin" class="card admin-panel hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="color:var(--vino);">⚙️ Panel BienBownitos</h3>
-        <button onclick="cerrarAdmin()" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">✖</button>
+        <button onclick="cerrarAdmin()" style="background:none; border:none; font-size:1.25rem; cursor:pointer;">✖</button>
       </div>
 
-      <p style="font-size:0.84rem; margin-bottom:6px;">Toca un día para activarlo (asigna 1 cajita ganadora al azar):</p>
-      <div class="admin-days" id="adminDaysGrid"></div>
+      <div id="adminDaysList"></div>
 
-      <button class="btn" style="background:#7A666B; margin-top:6px; padding:10px;" onclick="pausarSorteo()">
-        Pausar / Cerrar día actual
-      </button>
-
-      <div id="adminResumen" style="margin-top:14px; font-size:0.85rem;"></div>
-      <div id="adminLista" class="participant-list"></div>
+      <h4 style="color:var(--vino); margin-top:14px; font-size:0.9rem;">👥 Participantes del día activo</h4>
+      <div id="adminLista" class="participant-list"><em>Activa un día para ver sus participantes.</em></div>
     </div>
   </div>
 
@@ -517,7 +678,7 @@
       if (!snap.exists() || !snap.data().diaActivo) {
         diaActivo = 0;
         if (unsubDia) unsubDia();
-        mostrarCerrado("🎄 ¡Muy pronto abriremos las cajitas del día! Quédate pendiente de nuestras historias en Instagram y Facebook.");
+        mostrarCerrado("🎄 ¡Muy pronto abriremos los regalitos del día! Quédate pendiente de nuestras historias en Instagram y Facebook.");
         document.getElementById("badgeDia").textContent = "Del 8 al 14 de Dic ✨";
         return;
       }
@@ -551,7 +712,12 @@
         if (resultadoLocal === "GANO") {
           mostrarVictoriaGuardada();
         } else {
-          mostrarCerrado(`🎀 ¡Ya tenemos ganadora del ${FECHAS_DIAS[diaActivo]}!<br><br>Gracias por participar. ¡Te esperamos mañana en nuestras historias!`);
+          const g = diaDataActual.ganador || {};
+          mostrarCerrado(`
+            🎀 ¡Ya tenemos ganadora del ${FECHAS_DIAS[diaActivo]}!<br>
+            <div class="winner-pill">🏆 <strong>${g.usuario || "Participante"}</strong> (${g.red || "Red social"})</div><br><br>
+            <span style="font-size:0.88rem;">Gracias por participar. ¡Te esperamos mañana en nuestras historias para otra oportunidad!</span>
+          `);
         }
         return;
       }
@@ -591,7 +757,7 @@
         `¡Hola BienBownitos! 🎀 Gané el Moño Sorpresa del Día ${diaActivo} (${FECHAS_DIAS[diaActivo]}). Mi cuenta registrada es ${datos.red || ""}: ${datos.usuario || ""} y mi WhatsApp: ${datos.whatsapp || ""}.`
       );
       box.innerHTML = `
-        🎉 ¡FELICIDADES! 🎉<br>
+        🎉 ¡FELICIDADES, ${datos.usuario || ""}! 🎉<br>
         Ganaste: <strong>${PREMIO_TEXTO}</strong> (${FECHAS_DIAS[diaActivo]}).<br><br>
         <span style="font-size:0.88rem;">Recuerda reclamar tu premio en máximo <strong>24 horas</strong> desde tu ${datos.red || "cuenta"} o WhatsApp registrado.</span>
         <a class="btn btn-wa" target="_blank" href="https://wa.me/${WHATSAPP_TIENDA}?text=${textoWa}">
@@ -622,17 +788,23 @@
       document.getElementById("resultadoJuego").classList.add("hidden");
 
       for (let i = 1; i <= 7; i++) {
-        const box = document.createElement("div");
-        box.className = "gift-box";
-        box.innerHTML = `<div class="gift-emoji">🎁</div><div class="gift-label">Cajita ${i}</div>`;
-        box.addEventListener("click", () => elegirCajita(i, box));
-        grid.appendChild(box);
+        const wrap = document.createElement("div");
+        wrap.className = "gift-wrap";
+        wrap.innerHTML = `
+          <div class="gift-box">
+            <div class="gift-lid"><div class="gift-bow">🎀</div></div>
+            <div class="gift-prize">✨</div>
+            <div class="gift-body"></div>
+          </div>
+          <div class="gift-label">Regalo ${i}</div>
+        `;
+        wrap.addEventListener("click", () => elegirCajita(i, wrap));
+        grid.appendChild(wrap);
       }
     }
 
-    async function elegirCajita(numeroCaja, boxElement) {
-      document.querySelectorAll(".gift-box").forEach(b => b.classList.add("disabled"));
-      boxElement.classList.add("opened");
+    async function elegirCajita(numeroCaja, wrapElement) {
+      document.querySelectorAll(".gift-wrap").forEach(b => b.classList.add("disabled"));
 
       const diaRef = doc(db, "bienbownitos_dias", `dia_${diaActivo}`);
       const partRef = doc(db, "bienbownitos_participantes", `dia_${diaActivo}_${participanteActual.whatsapp}`);
@@ -677,17 +849,20 @@
         localStorage.setItem(`bb_jugado_dia_${diaActivo}`, "true");
         localStorage.setItem(`bb_datos_dia_${diaActivo}`, JSON.stringify(participanteActual));
 
+        const prizeEl = wrapElement.querySelector(".gift-prize");
         if (resultado) {
+          prizeEl.textContent = "🎀";
+          wrapElement.classList.add("opened");
           localStorage.setItem(`bb_resultado_dia_${diaActivo}`, "GANO");
-          boxElement.querySelector(".gift-emoji").textContent = "🎀";
-          confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-          setTimeout(mostrarVictoriaGuardada, 700);
+          confetti({ particleCount: 130, spread: 85, origin: { y: 0.6 } });
+          setTimeout(mostrarVictoriaGuardada, 950);
         } else {
+          prizeEl.textContent = "❄️";
+          wrapElement.classList.add("opened");
           localStorage.setItem(`bb_resultado_dia_${diaActivo}`, "NO_GANO");
-          boxElement.querySelector(".gift-emoji").textContent = "✨";
           const resDiv = document.getElementById("resultadoJuego");
           resDiv.className = "status-box status-lose";
-          resDiv.innerHTML = `¡Casi! Esta cajita estaba vacía 🎀<br>Mañana puedes volver a participar en el siguiente día del calendario.`;
+          resDiv.innerHTML = `¡Casi! Este regalito estaba vacío 🎀<br>Mañana puedes volver a participar en el siguiente día del calendario.`;
         }
       } catch (err) {
         if (err === "YA_PARTICIPO") {
@@ -696,13 +871,15 @@
         } else if (err === "YA_HAY_GANADOR") {
           mostrarCerrado("🎀 ¡Alguien se llevó el Moño Sorpresa justo un segundo antes! ¡Mañana habrá otra oportunidad!");
         } else {
-          alert("Error de conexión al abrir la cajita. Intenta de nuevo.");
+          alert("Error de conexión al destapar el regalo. Intenta de nuevo.");
           console.error(err);
         }
       }
     }
 
-    // Panel de Administración
+    // =========================================================
+    // PANEL DE ADMINISTRACIÓN COMPLETO (CON AZAR Y BOTÓN POR DÍA)
+    // =========================================================
     window.abrirAdmin = async () => {
       const pin = prompt("Ingresa el PIN de administradora:");
       if (pin !== PIN_ADMIN) {
@@ -710,86 +887,121 @@
         return;
       }
       document.getElementById("seccionAdmin").classList.remove("hidden");
-      renderAdminDays();
-      if (diaActivo > 0) cargarDatosAdmin(diaActivo);
+      await cargarPanelAdmin();
     };
 
     window.cerrarAdmin = () => {
       document.getElementById("seccionAdmin").classList.add("hidden");
     };
 
-    function renderAdminDays() {
-      const grid = document.getElementById("adminDaysGrid");
-      grid.innerHTML = "";
+    async function cargarPanelAdmin() {
+      const container = document.getElementById("adminDaysList");
+      container.innerHTML = "<p style='font-size:0.85rem;'>Cargando días...</p>";
+
+      let html = "";
       for (let d = 1; d <= 7; d++) {
-        const btn = document.createElement("button");
-        btn.textContent = `Día ${d} (${FECHAS_DIAS[d].replace(" de Diciembre", " Dic")})`;
-        if (d === diaActivo) btn.classList.add("active-day");
-        btn.onclick = () => activarDia(d);
-        grid.appendChild(btn);
+        const snap = await getDoc(doc(db, "bienbownitos_dias", `dia_${d}`));
+        const data = snap.exists() ? snap.data() : { activo: false, cajaGanadora: Math.floor(Math.random() * 7) + 1, ganado: false, ganador: null };
+        const esActivo = (diaActivo === d);
+
+        let tagHtml = `<span class="admin-tag tag-off">Inactivo</span>`;
+        if (data.ganado) tagHtml = `<span class="admin-tag tag-won">🏆 Ganado</span>`;
+        else if (esActivo) tagHtml = `<span class="admin-tag tag-on">🟢 Activo ahora</span>`;
+
+        let optionsHtml = "";
+        for (let c = 1; c <= 7; c++) {
+          optionsHtml += `<option value="${c}" ${data.cajaGanadora === c ? "selected" : ""}>Regalo #${c}</option>`;
+        }
+
+        html += `
+          <div class="admin-day-card ${esActivo ? "is-active" : ""}">
+            <div class="admin-day-top">
+              <strong>Día ${d} · ${FECHAS_DIAS[d]}</strong>
+              ${tagHtml}
+            </div>
+            <div class="admin-controls">
+              <select id="sel_caja_${d}">${optionsHtml}</select>
+              <button class="btn-mini btn-azar" onclick="generarAzar(${d})">🎲 Azar</button>
+              ${esActivo
+                ? `<button class="btn-mini btn-pausar" onclick="pausarDia()">⏸️ Pausar</button>`
+                : `<button class="btn-mini btn-activar" onclick="activarDia(${d})">✅ Activar</button>`
+              }
+              ${data.ganado ? `<button class="btn-mini btn-reset" onclick="reiniciarDia(${d})" title="Reiniciar día">🔄</button>` : ""}
+            </div>
+            ${data.ganado && data.ganador ? `
+              <div class="admin-winner-info">
+                🏆 <strong>${data.ganador.usuario}</strong> (${data.ganador.red}) · WA: ${data.ganador.whatsapp} · ${data.ganador.hora}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+
+      if (diaActivo > 0) {
+        cargarParticipantes(diaActivo);
+      } else {
+        document.getElementById("adminLista").innerHTML = "<em>Activa un día para ver sus participantes.</em>";
       }
     }
 
-    async function activarDia(dia) {
+    window.generarAzar = (dia) => {
+      const randomBox = Math.floor(Math.random() * 7) + 1;
+      document.getElementById(`sel_caja_${dia}`).value = randomBox;
+    };
+
+    window.activarDia = async (dia) => {
+      const cajaElegida = parseInt(document.getElementById(`sel_caja_${dia}`).value, 10);
       const diaRef = doc(db, "bienbownitos_dias", `dia_${dia}`);
       const snap = await getDoc(diaRef);
 
       if (snap.exists() && snap.data().ganado) {
-        const reiniciar = confirm(`El Día ${dia} (${FECHAS_DIAS[dia]}) ya tiene ganadora (${snap.data().ganador?.usuario}). ¿Solo quieres verlo (Cancelar) o REINICIARLO desde cero (Aceptar)?`);
-        if (!reiniciar) {
-          await setDoc(configRef, { diaActivo: dia });
-          renderAdminDays();
-          cargarDatosAdmin(dia);
-          return;
-        }
+        await setDoc(configRef, { diaActivo: dia });
+      } else {
+        await setDoc(diaRef, {
+          activo: true,
+          cajaGanadora: cajaElegida,
+          ganado: false,
+          ganador: null,
+          fechaActivacion: serverTimestamp()
+        });
+        await setDoc(configRef, { diaActivo: dia });
       }
+      await cargarPanelAdmin();
+    };
 
-      const cajaGanadora = Math.floor(Math.random() * 7) + 1;
-      await setDoc(diaRef, {
+    window.pausarDia = async () => {
+      await setDoc(configRef, { diaActivo: 0 });
+      await cargarPanelAdmin();
+    };
+
+    window.reiniciarDia = async (dia) => {
+      if (!confirm(`¿Seguro que quieres reiniciar el Día ${dia} desde cero? Se borrará la ganadora actual.`)) return;
+      const cajaElegida = parseInt(document.getElementById(`sel_caja_${dia}`).value, 10);
+      await setDoc(doc(db, "bienbownitos_dias", `dia_${dia}`), {
         activo: true,
-        cajaGanadora,
+        cajaGanadora: cajaElegida,
         ganado: false,
         ganador: null,
         fechaActivacion: serverTimestamp()
       });
-      await setDoc(configRef, { diaActivo: dia });
-      alert(`¡Día ${dia} (${FECHAS_DIAS[dia]}) activado!`);
-      renderAdminDays();
-      cargarDatosAdmin(dia);
-    }
-
-    window.pausarSorteo = async () => {
-      await setDoc(configRef, { diaActivo: 0 });
-      alert("Sorteo pausado.");
-      renderAdminDays();
+      await cargarPanelAdmin();
     };
 
-    async function cargarDatosAdmin(dia) {
-      const diaSnap = await getDoc(doc(db, "bienbownitos_dias", `dia_${dia}`));
-      const resumen = document.getElementById("adminResumen");
+    async function cargarParticipantes(dia) {
       const lista = document.getElementById("adminLista");
-
-      if (diaSnap.exists()) {
-        const d = diaSnap.data();
-        resumen.innerHTML = `
-          <strong>Día ${dia} (${FECHAS_DIAS[dia]}):</strong> ${d.ganado ? "✅ Ya tiene ganadora" : "🟢 Activo"}<br>
-          ${d.ganador ? `🏆 <strong>Ganadora:</strong> ${d.ganador.usuario} (${d.ganador.red}) · WA: ${d.ganador.whatsapp} · ${d.ganador.hora}` : ""}
-        `;
-      }
-
       const q = query(collection(db, "bienbownitos_participantes"), where("dia", "==", dia));
       const snap = await getDocs(q);
       if (snap.empty) {
-        lista.innerHTML = "<em>Aún no hay participantes en este día.</em>";
+        lista.innerHTML = `<em>Aún no hay participantes en el Día ${dia}.</em>`;
         return;
       }
-
       lista.innerHTML = "";
       snap.forEach((docSnap) => {
         const p = docSnap.data();
         const div = document.createElement("div");
         div.className = "participant-item";
-        div.innerHTML = `${p.gano ? "🏆" : "•"} <strong>${p.usuario}</strong> (${p.red}) · ${p.whatsapp} · Caja #${p.cajaElegida}`;
+        div.innerHTML = `${p.gano ? "🏆" : "•"} <strong>${p.usuario}</strong> (${p.red}) · ${p.whatsapp} · Regalo #${p.cajaElegida}`;
         lista.appendChild(div);
       });
     }
