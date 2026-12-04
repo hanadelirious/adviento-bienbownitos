@@ -13,12 +13,11 @@
       --crema: #FBF6EE;
       --rosa: #E8A5B0;
       --rosa-claro: #FCE8EC;
-      --rosa-modal: #C6647B;
       --vino: #A62C38;
       --vino-oscuro: #7D1E28;
       --dorado: #C89F5D;
       --texto: #4A2E33;
-      --blanco-glass: rgba(255, 250, 246, 0.92);
+      --blanco-glass: rgba(255, 251, 249, 0.88);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,31 +26,50 @@
       font-family: 'Quicksand', sans-serif;
       color: var(--texto);
       min-height: 100vh;
-      background-color: var(--crema);
-      background-image: url('fondo.jpg');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
+      background-color: #D88C9E;
       overflow-x: hidden;
-      padding: 20px 14px 70px;
+      padding: 18px 14px 70px;
       position: relative;
     }
 
-    /* Efecto nevadito */
+    /* Fondo con blur suave */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url('fondo.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: blur(5px);
+      transform: scale(1.08);
+      z-index: -2;
+    }
+
+    /* Velo rosa translúcido para resaltar la nieve */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(204, 108, 132, 0.48), rgba(168, 72, 98, 0.42));
+      z-index: -1;
+    }
+
+    /* Efecto nevadito visible en toda la pantalla */
     .snow-container {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 1;
+      z-index: 20;
       overflow: hidden;
     }
 
     .snowflake {
       position: absolute;
-      top: -15px;
+      top: -20px;
+      color: #FFFFFF;
       user-select: none;
       animation: fall linear infinite;
-      text-shadow: 0 0 6px rgba(200, 159, 93, 0.65);
+      text-shadow: 0 0 8px rgba(166, 44, 56, 0.45), 0 0 3px rgba(255, 255, 255, 0.9);
     }
 
     @keyframes fall {
@@ -59,7 +77,7 @@
     }
 
     .container {
-      max-width: 520px;
+      max-width: 500px;
       margin: 0 auto;
       position: relative;
       z-index: 2;
@@ -67,26 +85,26 @@
 
     .card {
       background: var(--blanco-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 2px solid rgba(200, 159, 93, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
       border-radius: 26px;
-      padding: 24px 20px;
-      box-shadow: 0 12px 32px rgba(125, 30, 40, 0.14);
-      margin-bottom: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 32px rgba(105, 28, 46, 0.22);
+      margin-bottom: 16px;
       text-align: center;
     }
 
     .logo-wrap {
-      margin: 0 auto 10px;
+      margin: 0 auto 8px;
       display: flex;
       justify-content: center;
       align-items: center;
     }
 
     .logo-wrap img {
-      max-width: 210px;
-      max-height: 130px;
+      max-width: 190px;
+      max-height: 112px;
       width: auto;
       height: auto;
       object-fit: contain;
@@ -95,64 +113,74 @@
 
     h1 {
       font-family: 'Playfair Display', serif;
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       color: var(--vino);
       line-height: 1.2;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .subtitle {
-      font-size: 0.93rem;
+      font-size: 0.9rem;
       color: #6B444B;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .badge-dia {
       display: inline-block;
       background: linear-gradient(135deg, var(--vino), var(--vino-oscuro));
       color: #fff;
-      padding: 6px 20px;
+      padding: 6px 18px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       border: 1.5px solid var(--dorado);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .premio-banner {
-      background: var(--rosa-claro);
+      background: rgba(252, 232, 236, 0.85);
       border: 1.5px dashed var(--vino);
       border-radius: 16px;
-      padding: 12px 14px;
-      margin-top: 4px;
+      padding: 10px 14px;
+      margin-top: 2px;
     }
 
     .premio-banner strong {
       color: var(--vino);
-      font-size: 1.03rem;
+      font-size: 1rem;
       display: block;
     }
 
-    .reglas {
+    /* Condiciones discretas desplegables */
+    .reglas-toggle {
+      margin-top: 10px;
       text-align: left;
-      background: rgba(255, 255, 255, 0.82);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-top: 14px;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      border: 1px solid rgba(232, 165, 176, 0.65);
+      font-size: 0.82rem;
+      color: #6B444B;
     }
 
-    .reglas h3 {
-      font-size: 0.92rem;
-      color: var(--vino);
-      margin-bottom: 6px;
+    .reglas-toggle summary {
+      list-style: none;
       text-align: center;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--vino);
+      padding: 4px 8px;
+      user-select: none;
     }
 
-    .reglas ul { padding-left: 18px; }
-    .reglas li { margin-bottom: 4px; }
+    .reglas-toggle summary::-webkit-details-marker { display: none; }
+
+    .reglas-toggle ul {
+      margin-top: 8px;
+      padding: 10px 14px 10px 26px;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      border: 1px solid rgba(232, 165, 176, 0.65);
+      line-height: 1.45;
+    }
+
+    .reglas-toggle li { margin-bottom: 4px; }
 
     /* Pestañitas Instagram / Facebook */
     .social-tabs {
@@ -361,7 +389,7 @@
     .status-box {
       padding: 16px;
       border-radius: 16px;
-      margin-top: 12px;
+      margin-top: 6px;
       font-weight: 600;
       line-height: 1.45;
     }
@@ -383,22 +411,20 @@
 
     .hidden { display: none !important; }
 
-    /* =========================================
-       MODAL BONITO DEL PANEL ADMIN
-       ========================================= */
+    /* Modal bonito del Panel Admin */
     .admin-trigger {
       position: fixed;
       bottom: 14px;
       right: 14px;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.88);
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
       border: 1.5px solid var(--dorado);
       border-radius: 50%;
       width: 44px;
       height: 44px;
       font-size: 1.15rem;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.16);
     }
 
     .modal-overlay {
@@ -470,7 +496,6 @@
       text-align: left;
     }
 
-    /* Pantalla PIN bonita */
     .pin-card {
       background: #fff;
       border-radius: 20px;
@@ -479,18 +504,8 @@
       box-shadow: 0 6px 18px rgba(166, 44, 56, 0.06);
     }
 
-    .pin-card h4 {
-      color: #8C2D46;
-      font-size: 1.12rem;
-      margin-bottom: 8px;
-    }
-
-    .pin-card p {
-      font-size: 0.88rem;
-      color: #6B5056;
-      line-height: 1.45;
-      margin-bottom: 18px;
-    }
+    .pin-card h4 { color: #8C2D46; font-size: 1.12rem; margin-bottom: 8px; }
+    .pin-card p { font-size: 0.88rem; color: #6B5056; line-height: 1.45; margin-bottom: 18px; }
 
     .pin-input {
       width: 100%;
@@ -528,7 +543,6 @@
       margin-top: 10px;
     }
 
-    /* Tarjetas de días dentro del Panel Admin */
     .admin-day-card {
       background: #fff;
       border: 1.5px solid #EBDCE0;
@@ -538,14 +552,8 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     }
 
-    .admin-day-card.is-won {
-      border: 1.5px solid #D9B76C;
-    }
-
-    .admin-day-card.is-active {
-      border: 2px solid #4A7A4E;
-      background: #FAFDF9;
-    }
+    .admin-day-card.is-won { border: 1.5px solid #D9B76C; }
+    .admin-day-card.is-active { border: 2px solid #4A7A4E; background: #FAFDF9; }
 
     .admin-day-top {
       display: flex;
@@ -613,11 +621,7 @@
       margin-bottom: 12px;
     }
 
-    .admin-btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .admin-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .btn-adm {
       padding: 9px 13px;
@@ -644,30 +648,28 @@
   <div class="snow-container" id="snowContainer"></div>
 
   <div class="container">
-    <!-- Encabezado -->
+    <!-- Encabezado compacto -->
     <div class="card">
       <div class="logo-wrap">
         <img src="logo.png" alt="BienBownitos" />
       </div>
       <h1>Calendario de Adviento</h1>
-      <p class="subtitle">Moños y accesorios hechos a mano para niñas y mamás ✨<br><strong>Del 8 al 14 de diciembre</strong></p>
+      <p class="subtitle">Del 8 al 14 de diciembre ✨</p>
 
       <div id="badgeDia" class="badge-dia">Cargando sorteo...</div>
 
       <div class="premio-banner">
-        <strong id="bannerPremioTexto">🎀 Premio diario: 1 Moño Sorpresa BienBownitos</strong>
-        <span style="font-size: 0.85rem;">1 ganadora por día · ¡Destapa tu regalito de la suerte!</span>
+        <strong id="bannerPremioTexto">🎀 Premio diario: Moño Sorpresa BienBownitos</strong>
+        <span style="font-size: 0.83rem;">1 ganadora por día · ¡Destapa tu regalito!</span>
       </div>
 
-      <div class="reglas">
-        <h3>📌 Condiciones para participar</h3>
+      <details class="reglas-toggle">
+        <summary>📌 Ver bases rápidas ▾</summary>
         <ul>
-          <li>Seguir las cuentas oficiales de <strong>BienBownitos</strong>.</li>
-          <li>Estar pendiente de nuestras historias para saber cuándo se activa cada día.</li>
-          <li>Tienes <strong>1 oportunidad por día</strong> (si no ganas hoy, puedes volver a intentar mañana).</li>
-          <li>Si ganas, debes reclamar tu premio en máximo <strong>24 horas</strong> desde tu cuenta de Instagram, Facebook o WhatsApp registrada.</li>
+          <li>Seguir las cuentas de <strong>BienBownitos</strong> y estar pendiente de historias.</li>
+          <li>1 oportunidad por día. Si ganas, reclama tu premio en máximo <strong>24 horas</strong> desde tu cuenta o WhatsApp registrado.</li>
         </ul>
-      </div>
+      </details>
     </div>
 
     <!-- Estado: Cerrado / Ya jugó / Ganó -->
@@ -677,8 +679,8 @@
 
     <!-- Paso 1: Registro con pestañitas IG / FB -->
     <div id="seccionRegistro" class="card hidden">
-      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 12px;">
-        Regístrate para destapar tu regalo 🎁
+      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 12px; font-size: 1.35rem;">
+        Regístrate para participar 🎁
       </h2>
 
       <div class="social-tabs">
@@ -703,7 +705,7 @@
 
     <!-- Paso 2: 7 Regalitos -->
     <div id="seccionJuego" class="card hidden">
-      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 4px;">
+      <h2 style="font-family: 'Playfair Display', serif; color: var(--vino); margin-bottom: 4px; font-size: 1.4rem;">
         Elige 1 de los 7 regalitos 🎀
       </h2>
       <p style="font-size: 0.88rem; color: #6B444B;">Toca el que elijas para destaparlo</p>
@@ -723,7 +725,6 @@
         <button class="modal-close" onclick="cerrarModalAdmin()">✕</button>
       </div>
       <div class="modal-body">
-        <!-- Vista PIN -->
         <div id="vistaPin" class="pin-card">
           <h4>Ingresa tu PIN de administradora</h4>
           <p>Desde aquí activas cada día al subir tu historia, ves quién ganó, cuántos intentos van y puedes reiniciar un día si necesitas hacer pruebas.</p>
@@ -732,7 +733,6 @@
           <div id="pinError" class="pin-error hidden">PIN incorrecto. Intenta de nuevo.</div>
         </div>
 
-        <!-- Vista Días -->
         <div id="vistaPanel" class="hidden">
           <div id="adminDaysList"></div>
         </div>
@@ -780,19 +780,18 @@
     let unsubDia = null;
     let adminDesbloqueado = false;
 
-    // Nieve en blanco, rosa y dorado
+    // Nieve blanca más visible
     const snowContainer = document.getElementById('snowContainer');
-    const coloresNieve = ['#FFFFFF', '#E8A5B0', '#C89F5D'];
-    for (let i = 0; i < 38; i++) {
+    const simbolos = ['❄', '❅', '✦', '•'];
+    for (let i = 0; i < 42; i++) {
       const flake = document.createElement('div');
       flake.className = 'snowflake';
-      flake.textContent = i % 3 === 0 ? '✦' : '❄';
-      flake.style.color = coloresNieve[i % coloresNieve.length];
+      flake.textContent = simbolos[i % simbolos.length];
       flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.fontSize = (Math.random() * 10 + 11) + 'px';
-      flake.style.opacity = Math.random() * 0.65 + 0.35;
+      flake.style.fontSize = (Math.random() * 12 + 12) + 'px';
+      flake.style.opacity = Math.random() * 0.45 + 0.5;
       flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
-      flake.style.animationDelay = (Math.random() * 5) + 's';
+      flake.style.animationDelay = (Math.random() * 6) + 's';
       snowContainer.appendChild(flake);
     }
 
@@ -803,7 +802,6 @@
       return `BB0${dia}-${rand}`;
     }
 
-    // Pestañas Instagram / Facebook
     window.seleccionarRed = (red) => {
       redSeleccionada = red;
       document.getElementById("tabIG").classList.toggle("active", red === "Instagram");
@@ -820,7 +818,6 @@
       input.focus();
     };
 
-    // Escuchar día activo en tiempo real
     const configRef = doc(db, "bienbownitos_config", "estado");
     onSnapshot(configRef, (snap) => {
       if (!snap.exists() || !snap.data().diaActivo) {
@@ -921,7 +918,6 @@
       `;
     }
 
-    // Registro y Juego
     document.getElementById("formRegistro").addEventListener("submit", (e) => {
       e.preventDefault();
       const usuario = document.getElementById("usuarioRed").value.trim();
@@ -1037,9 +1033,6 @@
       }
     }
 
-    // =========================================================
-    // MODAL ADMIN (PIN BONITO + INTENTOS + TARJETAS POR DÍA)
-    // =========================================================
     window.abrirModalAdmin = () => {
       document.getElementById("modalAdmin").classList.remove("hidden");
       document.getElementById("pinError").classList.add("hidden");
