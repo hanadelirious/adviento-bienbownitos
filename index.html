@@ -667,7 +667,8 @@
         <summary>📌 Ver bases rápidas ▾</summary>
         <ul>
           <li>Seguir las cuentas de <strong>BienBownitos</strong> y estar pendiente de historias.</li>
-          <li>1 oportunidad por día. Si ganas, reclama tu premio en máximo <strong>24 horas</strong> desde tu cuenta o WhatsApp registrado.</li>
+          <li>1 oportunidad por día. <strong>Máximo 1 premio por persona</strong> en todo el calendario para dar oportunidad a más participantes.</li>
+          <li>Si ganas, reclama tu premio en máximo <strong>24 horas</strong> desde tu cuenta o WhatsApp registrado.</li>
         </ul>
       </details>
     </div>
@@ -699,7 +700,7 @@
           <input type="tel" id="whatsapp" placeholder="Ej. 2871234567" pattern="[0-9]{10}" maxlength="10" required />
         </div>
 
-        <button type="submit" class="btn">Ir a los regalitos ✨</button>
+        <button type="submit" id="btnRegistro" class="btn">Ir a los regalitos ✨</button>
       </form>
     </div>
 
@@ -743,7 +744,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, setDoc, onSnapshot,
+      getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot,
       runTransaction, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -780,7 +781,7 @@
     let unsubDia = null;
     let adminDesbloqueado = false;
 
-    // Nieve blanca más visible
+    // Nieve blanca visible
     const snowContainer = document.getElementById('snowContainer');
     const simbolos = ['❄', '❅', '✦', '•'];
     for (let i = 0; i < 42; i++) {
@@ -855,6 +856,7 @@
     function actualizarVistaUsuario() {
       const yaJugoLocal = localStorage.getItem(`bb_jugado_dia_${diaActivo}`);
       const resultadoLocal = localStorage.getItem(`bb_resultado_dia_${diaActivo}`);
+      const yaGanoAntes = localStorage.getItem("bb_ya_gano_antes");
 
       if (diaDataActual.ganado) {
         if (resultadoLocal === "GANO") {
@@ -867,6 +869,12 @@
             <span style="font-size:0.88rem;">Gracias por participar. ¡Te esperamos mañana en nuestras historias para otra oportunidad!</span>
           `);
         }
+        return;
+      }
+
+      // Bloqueo si ya ganó en un día anterior
+      if (yaGanoAntes === "true") {
+        mostrarCerrado("🎀 ¡Ya fuiste ganadora de un Moño Sorpresa en este calendario!<br><br>Para darle oportunidad a más mamás y niñas, el límite es de <strong>1 premio por persona</strong>. ¡Gracias por ser parte de BienBownitos!");
         return;
       }
 
@@ -918,7 +926,7 @@
       `;
     }
 
-    document.getElementById("formRegistro").addEventListener("submit", (e) => {
+    document.getElementById("formRegistro").addEventListener("submit", async (e) => {
       e.preventDefault();
       const usuario = document.getElementById("usuarioRed").value.trim();
       const whatsapp = document.getElementById("whatsapp").value.replace(/\D/g, "");
@@ -928,9 +936,29 @@
         return;
       }
 
-      participanteActual = { red: redSeleccionada, usuario, whatsapp };
-      mostrarSeccion("seccionJuego");
-      renderizarCajitas();
+      const btn = document.getElementById("btnRegistro");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        // Revisar en Firebase si este WhatsApp ya ganó en otro día
+        const ganadoraSnap = await getDoc(doc(db, "bienbownitos_ganadoras", whatsapp));
+        if (ganadoraSnap.exists()) {
+          localStorage.setItem("bb_ya_gano_antes", "true");
+          mostrarCerrado("🎀 ¡Este número de WhatsApp ya ganó un Moño Sorpresa en este calendario!<br><br>Para darle oportunidad a más mamás y niñas, el límite es de <strong>1 premio por persona</strong>. ¡Gracias por participar!");
+          return;
+        }
+
+        participanteActual = { red: redSeleccionada, usuario, whatsapp };
+        mostrarSeccion("seccionJuego");
+        renderizarCajitas();
+      } catch (err) {
+        alert("Error de conexión al verificar tu registro. Intenta de nuevo.");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ir a los regalitos ✨";
+      }
     });
 
     function renderizarCajitas() {
@@ -959,13 +987,16 @@
 
       const diaRef = doc(db, "bienbownitos_dias", `dia_${diaActivo}`);
       const partRef = doc(db, "bienbownitos_participantes", `dia_${diaActivo}_${participanteActual.whatsapp}`);
+      const ganadoraRef = doc(db, "bienbownitos_ganadoras", participanteActual.whatsapp);
 
       try {
         const resTx = await runTransaction(db, async (transaction) => {
           const diaSnap = await transaction.get(diaRef);
           const partSnap = await transaction.get(partRef);
+          const ganadoraSnap = await transaction.get(ganadoraRef);
 
           if (!diaSnap.exists() || !diaSnap.data().activo) throw "SORTEO_CERRADO";
+          if (ganadoraSnap.exists()) throw "YA_GANO_OTRO_DIA";
           if (partSnap.exists()) throw "YA_PARTICIPO";
           if (diaSnap.data().ganado) throw "YA_HAY_GANADOR";
 
@@ -987,14 +1018,23 @@
 
           const updateData = { intentos: nuevosIntentos };
           if (gano) {
-            updateData.ganado = true;
-            updateData.ganador = {
+            const datosGanadora = {
               red: participanteActual.red,
               usuario: participanteActual.usuario,
               whatsapp: participanteActual.whatsapp,
               codigo,
               hora: new Date().toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })
             };
+            updateData.ganado = true;
+            updateData.ganador = datosGanadora;
+
+            // Guardar en lista global de ganadoras para bloquear participaciones futuras
+            transaction.set(ganadoraRef, {
+              ...datosGanadora,
+              dia: diaActivo,
+              fechaTexto: FECHAS_DIAS[diaActivo],
+              fecha: serverTimestamp()
+            });
           }
           transaction.update(diaRef, updateData);
 
@@ -1010,6 +1050,7 @@
           prizeEl.textContent = "🎀";
           wrapElement.classList.add("opened");
           localStorage.setItem(`bb_resultado_dia_${diaActivo}`, "GANO");
+          localStorage.setItem("bb_ya_gano_antes", "true");
           confetti({ particleCount: 130, spread: 85, origin: { y: 0.6 } });
           setTimeout(mostrarVictoriaGuardada, 950);
         } else {
@@ -1021,7 +1062,10 @@
           resDiv.innerHTML = `¡Casi! Este regalito estaba vacío 🎀<br>Mañana puedes volver a participar en el siguiente día del calendario.`;
         }
       } catch (err) {
-        if (err === "YA_PARTICIPO") {
+        if (err === "YA_GANO_OTRO_DIA") {
+          localStorage.setItem("bb_ya_gano_antes", "true");
+          mostrarCerrado("🎀 ¡Ya fuiste ganadora de un Moño Sorpresa en este calendario!<br><br>El límite es de <strong>1 premio por persona</strong> para dar oportunidad a más participantes.");
+        } else if (err === "YA_PARTICIPO") {
           localStorage.setItem(`bb_jugado_dia_${diaActivo}`, "true");
           mostrarCerrado("✨ Este número de WhatsApp ya participó hoy. ¡Te esperamos mañana!");
         } else if (err === "YA_HAY_GANADOR") {
@@ -1179,7 +1223,15 @@
       if (!confirm(`¿Reiniciar el Día ${dia} desde cero? Se borrará la ganadora y el contador de intentos volverá a 0.`)) return;
       const premio = document.getElementById(`premio_${dia}`).value.trim() || PREMIO_DEFAULT;
       const cajaGanadora = parseInt(document.getElementById(`sel_caja_${dia}`).value, 10);
-      await setDoc(doc(db, "bienbownitos_dias", `dia_${dia}`), {
+      const diaRef = doc(db, "bienbownitos_dias", `dia_${dia}`);
+
+      // Si había una ganadora en este día, quitarla también del bloqueo global
+      const snap = await getDoc(diaRef);
+      if (snap.exists() && snap.data().ganador?.whatsapp) {
+        await deleteDoc(doc(db, "bienbownitos_ganadoras", snap.data().ganador.whatsapp));
+      }
+
+      await setDoc(diaRef, {
         activo: true,
         premio,
         cajaGanadora,
@@ -1190,6 +1242,7 @@
       });
       localStorage.removeItem(`bb_jugado_dia_${dia}`);
       localStorage.removeItem(`bb_resultado_dia_${dia}`);
+      localStorage.removeItem("bb_ya_gano_antes");
       await cargarPanelAdmin();
     };
   </script>
